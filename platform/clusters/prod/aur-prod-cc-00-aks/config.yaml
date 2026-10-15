@@ -2,9 +2,21 @@
 # Replace all <FILLIN_...> placeholders with environment-specific values before deployment.
 # Some sections (for example under core.components) are enabled only when set to enabled: true.
 
-version: '0.0.332'
+version: '0.0.345'
 settings: |-
   global:
+    raw:
+      helm: {}
+        # Override all raw Helm applications to pull
+        # their helm chart from the following
+        # repository: https://artifacts-artefacts.devops.cloud-nuage.canada.ca/artifactory/api/helm/ssc-aurora-helm
+
+    namespace:
+      helm: {}
+        # Override all aurora-namespace Helm applications to pull
+        # their helm chart from the following
+        # repository: https://artifacts-artefacts.devops.cloud-nuage.canada.ca/artifactory/api/helm/ssc-aurora-helm
+
     helm: {}
       # Override all Helm applications to pull
       # their helm chart from the following
@@ -12,7 +24,7 @@ settings: |-
       #
       # You can override specific charts below
       # in the components section.
-      # repository: https://artifacts-artefacts.devops.cloud-nuage.canada.ca/ssc-aurora-helm
+      # repository: https://artifacts-artefacts.devops.cloud-nuage.canada.ca/artifactory/api/helm/ssc-aurora-helm
 
     container:
       # Override all applications to pull
@@ -664,7 +676,7 @@ settings: |-
             auth:
               strategy: anonymous
             grafana:
-              token: '<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-kiali-grafana-token>'
+              adminPassword: '<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-grafana-admin-password>'
 
       ##########################
       ### Sidecar Terminator ###
