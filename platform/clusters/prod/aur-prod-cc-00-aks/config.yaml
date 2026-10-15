@@ -2,7 +2,7 @@
 # Replace all <FILLIN_...> placeholders with environment-specific values before deployment.
 # Some sections (for example under core.components) are enabled only when set to enabled: true.
 
-version: '0.0.345'
+version: '0.0.346'
 settings: |-
   global:
     raw:
