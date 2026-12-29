@@ -106,7 +106,7 @@ resource "azurerm_key_vault_secret" "argocd_vault_plugin_msi_resource_id" {
 # https://github.com/gccloudone-aurora-iac/terraform-aurora-azure-environment-argo-secrets
 #
 module "aurora_argocd_secrets" {
-  source = "git::https://github.com/gccloudone-aurora-iac/terraform-aurora-azure-environment-argo-secrets.git?ref=v2.0.1"
+  source = "git::https://github.com/gccloudone-aurora-iac/terraform-aurora-azure-environment-argo-secrets.git?ref=v2.3.2"
 
   azure_resource_attributes = local.aurora_azure_resource_attributes
 
@@ -129,7 +129,7 @@ module "aurora_argocd_secrets" {
       caData = module.aurora_argocd_cluster_sp.service_account_token_secret.data["ca.crt"]
     }
   }
-  image_pull_secret = var.platform_component_secrets.image_pull_secret.aurora_dev_cc_00
+  image_pull_secret = var.platform_component_secrets.image_pull_secret.credential
 
   # Workflow component secrets
   argo_workflow_secrets = {
@@ -193,6 +193,11 @@ module "aurora_argocd_secrets" {
     }
   }
 
+  thanos_secrets = {
+    identity_client_id   = module.aurora.platform_infrastructure.thanos_identity_client_id
+    storage_account_name = module.aurora.platform_infrastructure.thanos_storage_account_name
+  }
+
   depends_on = [
     module.aurora
   ]
@@ -207,7 +212,7 @@ module "aurora_argocd_secrets" {
 ####################
 
 module "argocd_oidc_sp" {
-  source = "git::https://github.com/gccloudone-aurora-iac/terraform-azure-service-principal.git?ref=v2.0.1"
+  source = "git::https://github.com/gccloudone-aurora-iac/terraform-azure-service-principal.git?ref=v2.1.0"
 
   azure_resource_attributes = local.aurora_azure_resource_attributes
 

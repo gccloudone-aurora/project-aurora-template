@@ -25,6 +25,12 @@ variable "spn_object_ids" {
   type = list(string)
 }
 
+variable "pim_approvers" {
+  description = "Object ID of the Entra group that approves PIM activations for the cluster admins group. Null means no approval is required."
+  type        = string
+  default     = null
+}
+
 #######################
 ### Aurora Defaults ###
 #######################
@@ -56,31 +62,13 @@ variable "aurora_common_azure_tags" {
 ######################
 
 variable "dns_server_ip_addresses" {
-  description = "The subcription ID that the BGP Route Reflector is in."
+  description = "The IP addresses of the DNS servers used by the cluster."
   type        = list(string)
 }
 
 # variable "firewall_ip_address" {
 #   description = "The IP address of the hub firewall."
 #   type        = string
-# }
-
-###########################
-### BGP Route Reflector ###
-###########################
-
-# variable "route_reflector_apt_repository_username" {
-#   description = "The username of the service principal used to authenticate to the debian Artifactory repository which has the route reflector binaries."
-#   type        = string
-#   nullable    = false
-#   sensitive   = true
-# }
-
-# variable "route_reflector_apt_repository_password" {
-#   description = "The password or API token of the service principal used to authenticate to the debian Artifactory repository which has the route reflector binaries."
-#   type        = string
-#   nullable    = false
-#   sensitive   = true
 # }
 
 #######################
@@ -91,7 +79,7 @@ variable "platform_component_secrets" {
   description = "The secrets that require user input and that are used to create the platform components using Argo CD. The Argo CD Vault Plugin tool is used."
   type = object({
     image_pull_secret = object({
-      aurora_dev_cc_00 = string
+      credential = string
     })
     grafana = optional(object({
       admin_password = string

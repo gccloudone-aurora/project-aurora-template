@@ -4,19 +4,20 @@
 
 # Manages the Aurora Environment.
 #
-# https://github.com/gccloudone-aurora-iac/terraform-aurora-azure-environment
+# https://github.com/gccloudone-aurora-iac/terraform-kubernetes-azure-environment
 #
 module "aurora" {
-  source = "git::https://github.com/gccloudone-aurora-iac/terraform-aurora-azure-environment.git?ref=v2.1.5"
+  source = "git::https://github.com/gccloudone-aurora-iac/terraform-kubernetes-azure-environment.git?ref=v5.2.0"
 
   azure_resource_attributes = local.aurora_azure_resource_attributes
 
   naming_convention = "gc"
   user_defined      = "AKS"
 
-  custom_ca               = local.custom_ca
-  dns_servers             = local.dns_servers
-  ddos_protection_plan_id = local.ddos_protection_plan_id
+  custom_ca_trust_certificates_base64 = local.custom_ca_trust_certificates_base64
+  dns_servers                         = local.dns_servers
+  ddos_protection_plan_id             = local.ddos_protection_plan_id
+  ingress_host                        = "aurora.${local.domain}"
 
   ## Network
   vnet_address_space       = local.vnet_address_space
@@ -24,11 +25,11 @@ module "aurora" {
   vnet_id                  = local.vnet_id
   subnets                  = local.subnets
   subnet_ids               = local.subnets_ids
-  vnet_integration_enabled = false
+  vnet_integration_enabled = true
 
   # Routes
-  route_table_next_hop_ip_address = local.route_server_bgp_peers
-  route_server_bgp_peers          = local.route_table_next_hop_ip_address
+  route_table_next_hop_ip_address = null
+  route_server_bgp_peers          = null
 
   ## AKS
   kubernetes_version      = "1.35.1"
@@ -45,11 +46,12 @@ module "aurora" {
   spn_object_ids = local.spn_object_ids
 
   cluster_admins = concat(
-    local.spn_object_ids,
     [
       local.owner,
     ]
   )
+
+  pim_approvers = var.pim_approvers
 
   cluster_admins_group_object_id = local.cluster_admins_group_object_id
 
