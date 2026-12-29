@@ -4,6 +4,7 @@ plan
 *.tfstate
 *.tfstate.backup
 terraform.tfvars
+*.auto.tfvars
 
 k8s
 envvars.sh

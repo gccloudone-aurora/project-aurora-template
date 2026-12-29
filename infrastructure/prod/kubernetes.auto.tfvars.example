@@ -1,0 +1,7 @@
+# Cluster settings. Copy to kubernetes.auto.tfvars.
+
+dns_server_ip_addresses = []
+spn_object_ids          = []
+
+# PIM approver group object ID for the cluster admins group. null = no approval.
+pim_approvers = null

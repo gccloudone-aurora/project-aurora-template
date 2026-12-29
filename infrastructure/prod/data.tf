@@ -3,17 +3,23 @@ data "azurerm_subscription" "this" {}
 ###########
 ### DNS ###
 ###########
+# These DNS zones must already exist; this configuration reads them but does not create them.
+# Set resource_group_name on each to the resource group that holds that zone.
+
+# Public zone that cert-manager uses for DNS-01 validation. Must match var.domain.
 
 data "azurerm_dns_zone" "cert_manager" {
-  name                = "example.ca"
+  name                = var.domain
   resource_group_name = "<FILLIN_RESOURCE_GROUP_NAME>"
 }
 
+# Private zone for the private AKS API server in this region.
 data "azurerm_private_dns_zone" "aks_api_server" {
   name                = "privatelink.canadacentral.azmk8s.io"
   resource_group_name = "<FILLIN_RESOURCE_GROUP_NAME>"
 }
 
+# Private zones for the platform storage account and Key Vault private endpoints.
 data "azurerm_private_dns_zone" "blob_storage" {
   name                = "privatelink.blob.core.windows.net"
   resource_group_name = "<FILLIN_RESOURCE_GROUP_NAME>"
@@ -39,15 +45,3 @@ data "azurerm_client_config" "this" {}
 #   for_each            = { for index, user in local.service_principal_owner_names : index => user }
 #   user_principal_name = each.value
 # }
-
-##################
-## BGP Solution ##
-##################
-
-data "azurerm_platform_image" "bgp_route_reflector" {
-  location  = var.location
-  publisher = "Canonical"
-  offer     = "ubuntu-24_04-lts"
-  sku       = "server"
-  version   = "24.04.202502040"
-}

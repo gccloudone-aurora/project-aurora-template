@@ -1,0 +1,30 @@
+# Aurora platform settings. Copy to aurora.auto.tfvars.
+# Contains secrets: keep the real file out of git (*.auto.tfvars is in .gitignore).
+
+aurora_common_azure_tags = {
+  SSC_CBRID               = 0000
+  wid                     = 00000
+  PrimaryProjectContact   = "full.name@ssc-spc.gc.ca"
+  PrimaryTechnicalContact = "full.name@ssc-spc.gc.ca"
+}
+
+platform_component_secrets = {
+  image_pull_secret = {
+    credential = "{\"auths\":{\"ghcr.io\":{\"username\":\"aurora-svc\",\"password\":\"XXXXXXXXXX\",\"email\":\"aurora-aurore@ssc-spc.gc.ca\",\"auth\":\"XXXXXXXXXX\"}}}"
+  }
+  elasticsearch = {
+    username = "kubernetes-ingest"
+    password = "XXXXXXXXXX"
+  }
+  loki = {
+    username = "loki-ingest"
+    password = "XXXXXXXXXX"
+  }
+  kiali = {
+    grafana_token = "dev"
+  }
+  kubecost = {
+    token       = ""
+    product_key = ""
+  }
+}

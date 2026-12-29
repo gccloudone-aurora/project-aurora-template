@@ -12,17 +12,19 @@ locals {
 
   domain = var.domain
 
-  custom_ca                      = ""
-  cluster_admins_group_object_id = null
-  dns_servers                    = var.dns_server_ip_addresses
-  ddos_protection_plan_id        = null
+  custom_ca_trust_certificates_base64 = null
+  cluster_admins_group_object_id      = null
+  dns_servers                         = var.dns_server_ip_addresses
+  ddos_protection_plan_id             = null
 
   spn_object_ids = var.spn_object_ids
+  # Only used by the commented-out azuread_user data source in data.tf.
   service_principal_owner_names = [
     "full.name@ssc-spc.gc.ca"
   ]
   service_principal_owners = var.spn_object_ids
 
+  # Object ID of the user or service principal that owns the cluster admins Entra group.
   owner = "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
 
   # Helper
@@ -65,10 +67,17 @@ locals {
       address_prefixes  = ["XX.XXX.X.X/24"]
       service_endpoints = ["Microsoft.Storage", "Microsoft.KeyVault", "Microsoft.Sql"]
     }
+    pod = {
+      address_prefixes        = ["XX.XXX.X.X/23"]
+      service_endpoints       = ["Microsoft.Storage", "Microsoft.KeyVault", "Microsoft.Sql"]
+      service_delegation_name = "Microsoft.ContainerService/managedClusters"
+    }
   }
   subnets_ids = null
 
-  pod_subnet_id = "<FILLIN_POD_SUBNET_ID>"
+  # ID of the "pod" subnet above. Built from names because the network is created inside
+  # module.aurora (v5.2.0 network module: resource group "<rg>-network", VNet "<vnet>").
+  pod_subnet_id = "/subscriptions/${data.azurerm_client_config.this.subscription_id}/resourceGroups/${module.aks_azure_resource_names.resource_group_name}-network/providers/Microsoft.Network/virtualNetworks/${module.aks_azure_resource_names.virtual_network_name}/subnets/pod"
 
   # Data Sources
   environment_data_sources = {
@@ -82,10 +91,11 @@ locals {
       service_principal_id = {
         # DevOps S.P.
         cicd_runner = data.azurerm_client_config.this.client_id
-        # Cluster Admins Owner
-        cluster_admins_owner = local.owner
+        # Cluster Admins Owner(s)
+        cluster_admins_owners = concat([local.owner], local.spn_object_ids)
       }
       group_id = {
+        # Object ID of an Entra group for general (non-admin) cluster users. "" = none.
         aurora_general_cluster_user = ""
       }
       tenant_id       = data.azurerm_client_config.this.tenant_id
@@ -96,6 +106,8 @@ locals {
   # Platform
   grafana_sp = {
     members = {
+      # Entra groups that get Grafana admin, as name = object ID.
+      # e.g. GcPc_RBAC_SSC-Aurora-Developers = "00000000-0000-0000-0000-000000000000"
       admin = {}
       viewer = {
         # aurora_general_cluster_user = data.azuread_group.aurora_general_cluster_user.object_id
@@ -104,23 +116,13 @@ locals {
   }
 }
 
-####################
-### BGP Solution ###
-####################
-
-locals {
-  asn_cns = 64512
-
-  route_reflector_ipv4_addresses  = []
-  route_server_bgp_peers          = null
-  route_table_next_hop_ip_address = null
-}
-
 ##################
 ### Kubernetes ###
 ##################
 
 locals {
+  # Annotations for the platform namespaces: onboarding ticket or link, and the names of
+  # the project lead and technical lead.
   aurora_namespace_annotations = {
     "project.ssc-spc.gc.ca/onboarding"     = ""
     "project.ssc-spc.gc.ca/lead"           = ""
