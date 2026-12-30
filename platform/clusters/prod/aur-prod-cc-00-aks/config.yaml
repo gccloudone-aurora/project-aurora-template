@@ -5,6 +5,9 @@
 version: '0.0.379'
 settings: |-
   global:
+    # Helm charts come from the public aurora-platform-charts repository by default.
+    # With access to GC Secure Artifacts, uncomment the repository lines below to
+    # pull them from Artifactory instead.
     raw:
       helm: {}
         # Override all raw Helm applications to pull
@@ -33,10 +36,10 @@ settings: |-
       #
       # You can override specific charts below
       # in the components section.
-      registry: artifacts-artefacts.devops.cloud-nuage.canada.ca/ssc-aurora-docker
-
-      # Use the hardened (Chainguard) images, which come from the registry above.
-      hardened: true
+      # With access to GC Secure Artifacts, uncomment the registry and set
+      # hardened: true to use the hardened (Chainguard) images it hosts.
+      # registry: artifacts-artefacts.devops.cloud-nuage.canada.ca/ssc-aurora-docker
+      hardened: false
 
     # azure or aws
     provider: azure
@@ -81,6 +84,9 @@ settings: |-
         enabled: true
         msi: "<FILLIN_AZURE_AD_GROUP>"
 
+      platformAdmin:
+        # Object ID of the cluster admins Entra group (<...>-AKS-cluster-admins)
+        groups: ["<FILLIN_AZURE_AD_GROUP>"]
       platformOperator:
         groups: ["<FILLIN_AZURE_AD_GROUP>"]
       securityOperations:
@@ -430,7 +436,9 @@ settings: |-
             storage: 2Gi
           config:
             environments:
-              prod: {}
+              prod:
+                matchers:
+                  - "cluster =~ aur-prod-cc-00-aks"
               nonProd: {}
               dev:
                 matchers:
@@ -483,8 +491,8 @@ settings: |-
 
         msteams:
           webhooks:
-            devCritical: '<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-alertmanager-msteamsv2-dev-critical>'
-            devMajor: '<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-alertmanager-msteamsv2-dev-major>'
+            prodCritical: '<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-alertmanager-msteamsv2-prod-critical>'
+            prodMajor: '<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-alertmanager-msteamsv2-prod-major>'
 
         priorityClassName: platform-cluster-critical
 
@@ -754,53 +762,41 @@ settings: |-
               aurora-helm:
                 type: helm
                 url: https://gccloudone-aurora.github.io/aurora-platform-charts
-              project-aurora-mgmt:
+              # This repository. Add an entry (and credentials below, if private)
+              # for each project repository the ApplicationSets read from.
+              <FILLIN_GIT_REPO_NAME>:
                 type: git
-                url: https://github.com/gccloudone-aurora/project-aurora-mgmt.git
-              project-aurora-sdlc:
-                type: git
-                url: https://github.com/gccloudone-aurora/project-aurora-sdlc.git
+                url: <FILLIN_GIT_REPO_URL>
             repositoryCreds:
               private-repo-creds:
                 type: git
-                url: https://github.com/gccloudone-aurora/project-aurora-mgmt.git
-                username: "<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-github-username>"
-                password: "<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-github-password>"
-              private-repo-creds-sdlc:
-                type: git
-                url: https://github.com/gccloudone-aurora/project-aurora-sdlc.git
+                url: <FILLIN_GIT_REPO_URL>
                 username: "<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-github-username>"
                 password: "<path:<FILLIN_ARGO_KV>#<FILLIN_ARGO_KV_PREFIX>-github-password>"
         argocdProjects:
           platform:
             applicationSet:
               generators:
+                # This repository. Add a generator per project repository whose clusters this
+                # Argo CD manages, pointing at that cluster's config.yaml.
                 - git:
-                    repoURL: https://github.com/gccloudone-aurora/project-aurora-mgmt.git
+                    repoURL: <FILLIN_GIT_REPO_URL>
                     revision: main
                     files:
-                      - path: platform/clusters/non-prod/**/config.yaml
-                - git:
-                    repoURL: https://github.com/gccloudone-aurora/project-aurora-sdlc.git
-                    revision: main
-                    files:
-                      - path: platform/clusters/non-prod/**/config.yaml
+                      - path: platform/clusters/prod/**/config.yaml
               template:
                 source:
                   repoURL: https://gccloudone-aurora.github.io/aurora-platform-charts
           namespaces:
             applicationSet:
               generators:
+                # This repository. Add a generator per project repository whose namespaces
+                # this Argo CD manages.
                 - git:
-                    repoURL: https://github.com/gccloudone-aurora/project-aurora-mgmt.git
+                    repoURL: <FILLIN_GIT_REPO_URL>
                     revision: main
                     files:
-                      - path: platform/namespaces/non-prod/**/config.yaml
-                - git:
-                    repoURL: https://github.com/gccloudone-aurora/project-aurora-sdlc.git
-                    revision: main
-                    files:
-                      - path: platform/namespaces/non-prod/**/config.yaml
+                      - path: platform/namespaces/prod/**/config.yaml
               template:
                 source:
                   repoURL: https://gccloudone-aurora.github.io/aurora-platform-charts
