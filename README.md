@@ -35,13 +35,13 @@ The Terraform uses these modules:
 
 2. Fill in the placeholders:
 
-   | File        | What to set                                                                                                                                            |
-   |-------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
-   | `data.tf`   | `<FILLIN_RESOURCE_GROUP_NAME>`: the resource group of each DNS zone                                                                                    |
-   | `locals.tf` | `owner`: object ID of the owner of the cluster admins Entra group                                                                                      |
-   | `locals.tf` | `vnet_address_space` and each subnet's `address_prefixes` (the `XX.XXX.X.X` values). A `/22` fits the default subnets, including the `/23` pod subnet. |
-   | `locals.tf` | Grafana `admin` groups and the namespace annotations (optional)                                                                                        |
-   | `aurora.tf` | `node_pools` sizes and limits, if the defaults don't fit                                                                                               |
+   | File            | What to set                                                                                                                                            |
+   |-----------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
+   | `data.tf`       | `<FILLIN_RESOURCE_GROUP_NAME>`: the resource group of each DNS zone                                                                                    |
+   | `locals.tf`     | `owner`: object ID of the owner of the cluster admins Entra group                                                                                      |
+   | `locals.tf`     | `vnet_address_space` and each subnet's `address_prefixes` (the `XX.XXX.X.X` values). A `/22` fits the default subnets, including the `/23` pod subnet. |
+   | `locals.tf`     | Grafana `admin` groups and the namespace annotations (optional)                                                                                        |
+   | `kubernetes.tf` | `node_pools` sizes and limits, if the defaults don't fit                                                                                               |
 
 3. Copy the example variable files and fill them in:
 
@@ -86,6 +86,6 @@ The cluster config in `platform/clusters/` reads its settings from the Argo CD K
 
 - **Management cluster:** the template's cluster config runs both Argo CD instances (platform and solution), the Loki server and Thanos Query. `solution.tf` creates the workload identities for both Argo CD instances, and `loki.tf` creates Loki's storage container in the Velero storage account and publishes its name and key (`-loki-sa-name`, `-loki-sa-key`). Remove them, and turn those components off in the cluster config, for a cluster that doesn't run them.
 - **Network:** the module creates the virtual network and subnets. It requires the `RouteServerSubnet`, `apiserver`, `loadbalancer`, `gateway`, `system`, `general` and `infrastructure` subnets; the template also adds a `pod` subnet for Azure CNI.
-- **Pod subnet ID:** `pod_subnet_id` is built from the module's resource names, because the node pools that use it are inputs to the same module that creates the subnet. If you change `user_defined` or the naming convention in `aurora.tf`, update `aks_azure_resource_names` in `resource_names.tf` to match.
+- **Pod subnet ID:** `pod_subnet_id` is built from the module's resource names, because the node pools that use it are inputs to the same module that creates the subnet. If you change `user_defined` or the naming convention in `kubernetes.tf`, update `aks_azure_resource_names` in `resource_names.tf` to match.
 - **API server VNet integration** is enabled. On an existing cluster that doesn't have it, turning it on is one-way and needs an `az aks stop` and `az aks start` right after the apply.
 - **Cluster admins:** users and groups in `cluster_admins` are made eligible through PIM. Service principals in `spn_object_ids` are added as direct members, because they can't complete MFA to activate.
