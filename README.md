@@ -72,14 +72,15 @@ The Terraform uses these modules:
 
 The cluster config in `platform/clusters/` reads its settings from the Argo CD Key Vault (`<FILLIN_ARGO_KV>`). Terraform creates most of those secrets. Create these yourself after the first apply, each named `<prefix>-<suffix>`, where `<prefix>` is the prefix of the secrets Terraform created in the same vault (`<FILLIN_ARGO_KV_PREFIX>`):
 
-| Suffix                                        | Value                                                                    |
-|-----------------------------------------------|--------------------------------------------------------------------------|
-| `cluster-admins`                              | Object ID of the `<…>-AKS-cluster-admins` Entra group the module creates |
-| `github-username`, `github-password`          | Credentials Argo CD uses to read your Git repositories                   |
-| `grafana-owner-name`, `grafana-owner-email`   | Primary Grafana contact                                                  |
-| `grafana-owner2-name`, `grafana-owner2-email` | Secondary Grafana contact                                                |
-| `grafana-dev-name`, `grafana-dev-email`       | Development team contact                                                 |
-| `grafana-trivy-webhook-auth`                  | Authentication for the Trivy webhook into Grafana                        |
+| Suffix                                                                      | Value                                                                    |
+|-----------------------------------------------------------------------------|--------------------------------------------------------------------------|
+| `cluster-admins`                                                            | Object ID of the `<…>-AKS-cluster-admins` Entra group the module creates |
+| `github-username`, `github-password`                                        | Credentials Argo CD uses to read your Git repositories                   |
+| `grafana-owner-name`, `grafana-owner-email`                                 | Primary Grafana contact                                                  |
+| `grafana-owner2-name`, `grafana-owner2-email`                               | Secondary Grafana contact                                                |
+| `grafana-dev-name`, `grafana-dev-email`                                     | Development team contact                                                 |
+| `grafana-trivy-webhook-auth`                                                | Authentication for the Trivy webhook into Grafana                        |
+| `alertmanager-msteamsv2-prod-critical`, `alertmanager-msteamsv2-prod-major` | Microsoft Teams webhook URLs for critical and major prod alerts          |
 
 ## Notes
 
